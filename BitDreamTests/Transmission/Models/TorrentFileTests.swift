@@ -13,4 +13,30 @@ final class TorrentFileTests: XCTestCase {
 
         XCTAssertEqual(file.percentDone, 0.5)
     }
+
+    func testZeroLengthFileProgressLabelIsComplete() {
+        let file = TorrentFile(bytesCompleted: 0, length: 0, name: "empty.txt")
+        let row = makeFileRow(file: file, percentDone: file.percentDone)
+
+        XCTAssertEqual(row.progressDisplay, "100%")
+    }
+
+    func testNonFiniteFileProgressLabelDoesNotTrap() {
+        let file = TorrentFile(bytesCompleted: 0, length: 1, name: "notes.txt")
+        let row = makeFileRow(file: file, percentDone: .nan)
+
+        XCTAssertEqual(row.progressDisplay, "0%")
+    }
+
+    private func makeFileRow(file: TorrentFile, percentDone: Double) -> TorrentFileRow {
+        TorrentFileRow(
+            file: file,
+            stats: TorrentFileStats(bytesCompleted: file.bytesCompleted, wanted: true, priority: 0),
+            percentDone: percentDone,
+            priority: 0,
+            wanted: true,
+            displayName: file.name,
+            fileIndex: 0
+        )
+    }
 }

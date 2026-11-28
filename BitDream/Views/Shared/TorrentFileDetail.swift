@@ -339,7 +339,7 @@ struct TorrentFileRow: Identifiable {
     }
 
     var progressDisplay: String {
-        "\(Int(percentDone * 100))%"
+        fileProgressPercentText(percentDone)
     }
 
     var fileType: String {

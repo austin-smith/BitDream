@@ -163,6 +163,19 @@ struct RatioChip: View {
 
 // MARK: - FileProgressView (shared)
 
+func fileProgressFraction(_ percentDone: Double) -> Double {
+    guard percentDone.isFinite else { return 0 }
+    return min(max(percentDone, 0), 1)
+}
+
+func fileProgressPercentText(_ percentDone: Double, detailed: Bool = false) -> String {
+    let percent = fileProgressFraction(percentDone) * 100
+    if detailed {
+        return String(format: "%.1f%%", percent)
+    }
+    return "\(Int(percent))%"
+}
+
 /// Progress view with bar and percentage for consistent styling across platforms
 struct FileProgressView: View {
     let percentDone: Double
@@ -171,18 +184,19 @@ struct FileProgressView: View {
     var totalSize: Int64 = 0
 
     var body: some View {
+        let fraction = fileProgressFraction(percentDone)
         HStack(spacing: 6) {
-            ProgressView(value: percentDone)
+            ProgressView(value: fraction)
                 .progressViewStyle(.linear)
-                .tint(percentDone >= 1.0 ? .green : .accent)
+                .tint(fraction >= 1 ? .green : .accent)
                 .frame(minWidth: showDetailedText ? 100 : 50)
 
             if showDetailedText {
-                Text("\(String(format: "%.1f%%", percentDone * 100))")
+                Text(fileProgressPercentText(percentDone, detailed: true))
                     .font(.system(.caption, design: .monospaced))
                     .foregroundColor(.secondary)
             } else {
-                Text("\(Int(percentDone * 100))%")
+                Text(fileProgressPercentText(percentDone))
                     .font(.system(.caption, design: .monospaced))
                     .foregroundColor(.secondary)
                     .frame(width: 30, alignment: .trailing)
