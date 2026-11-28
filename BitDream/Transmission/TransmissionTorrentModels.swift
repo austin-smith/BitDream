@@ -252,7 +252,12 @@ public struct TorrentFile: Codable, Equatable, Identifiable, Sendable {
     var bytesCompleted: Int64
     var length: Int64
     var name: String
-    var percentDone: Double { Double(bytesCompleted) / Double(length) }
+    var percentDone: Double {
+        if length == 0 {
+            return 1
+        }
+        return Double(bytesCompleted) / Double(length)
+    }
 }
 
 public struct TorrentFileStats: Codable, Equatable, Sendable {
