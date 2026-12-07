@@ -93,4 +93,30 @@ final class FormattingTests: XCTestCase {
     func testActiveDurationPreservesAbbreviatedDateComponentsStyle() {
         XCTAssertEqual(formatActiveDuration(90_061), "1d 1h 1m 1s")
     }
+
+    // MARK: - File progress
+
+    func testFileProgressFractionClampsToTheUnitInterval() {
+        XCTAssertEqual(fileProgressFraction(0), 0)
+        XCTAssertEqual(fileProgressFraction(0.5), 0.5)
+        XCTAssertEqual(fileProgressFraction(1), 1)
+        XCTAssertEqual(fileProgressFraction(1.5), 1)
+        XCTAssertEqual(fileProgressFraction(-0.2), 0)
+        XCTAssertEqual(fileProgressFraction(.nan), 0)
+        XCTAssertEqual(fileProgressFraction(.infinity), 0)
+    }
+
+    func testFileProgressPercentTextTruncatesFiniteValues() {
+        XCTAssertEqual(fileProgressPercentText(0), "0%")
+        XCTAssertEqual(fileProgressPercentText(0.5), "50%")
+        XCTAssertEqual(fileProgressPercentText(0.996), "99%")
+        XCTAssertEqual(fileProgressPercentText(1), "100%")
+        XCTAssertEqual(fileProgressPercentText(.nan), "0%")
+        XCTAssertEqual(fileProgressPercentText(.infinity), "0%")
+    }
+
+    func testDetailedFileProgressPercentTextUsesOneFractionDigit() {
+        XCTAssertEqual(fileProgressPercentText(0.5, detailed: true), "50.0%")
+        XCTAssertEqual(fileProgressPercentText(.nan, detailed: true), "0.0%")
+    }
 }
